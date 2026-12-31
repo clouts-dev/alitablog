@@ -12,9 +12,30 @@ footer{background:#111;color:#eee;padding:30px 0}.foot{display:flex;align-items:
 @media(max-width:950px){.links{gap:15px}.links a{font-size:10px}.navright{gap:10px}.search{width:150px}.news-layout{gap:22px}.story{grid-template-columns:92px minmax(0,1fr);gap:11px}.story h2{font-size:14px}}
 @media(max-width:700px){.favorite{font-size:11px;height:38px}.masthead-inner{min-height:88px}.masthead-brand .logo{font-size:43px}.brandline{font-size:8px}.nav{height:auto;min-height:54px;flex-wrap:wrap;padding:9px 0}.menu{display:block}.navright{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;padding:5px 0 12px}.navright.open{display:flex}.links{display:grid;grid-template-columns:repeat(2,1fr);gap:0}.links a{padding:12px 5px;border-bottom:1px solid #333;font-size:11px}.search{width:100%}.news-layout{grid-template-columns:1fr 1fr;gap:23px}.lead{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr;gap:15px;align-items:start}.lead-photo{height:150px}.lead h1{font-size:17px;margin:0}.lead .meta{grid-column:2}.story-list{gap:20px}.story{grid-template-columns:82px 1fr;gap:9px}.story-photo{height:53px}.story h2{font-size:13px}.more-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){.wrap{width:calc(100% - 24px)}main{padding-top:20px}.news-layout{grid-template-columns:1fr;gap:24px}.lead{grid-column:auto;display:block}.lead-photo{height:190px}.lead h1{font-size:19px;margin-top:9px}.story-list{gap:18px}.story{grid-template-columns:105px 1fr;min-height:64px}.story-photo{height:60px}.story h2{font-size:14px}.more{margin-top:34px}.foot{display:block}.footlinks{margin-top:17px}}
+
+/* Homepage header/layout aligned to the user's reference screenshot */
+.masthead{display:none}
+.header{box-shadow:0 5px 16px #00000012}
+.nav{min-height:80px;justify-content:space-between;gap:24px}
+.navbrand{display:inline-flex;align-items:center;flex:0 0 auto;font-family:"Nunito",sans-serif;font-size:43px;font-weight:900;letter-spacing:-3.5px;line-height:1;text-transform:lowercase;white-space:nowrap}
+.navbrand .alita{color:var(--gold);text-shadow:0 1px 0 #bd8b0c}
+.navbrand .blog{color:var(--red)}
+.navright{width:auto;flex:1;justify-content:flex-end;gap:18px}
+.links{gap:24px}
+main{padding-top:30px}
+.news-layout{grid-template-columns:1fr 1.18fr 1.18fr;gap:42px}
+.lead-photo{height:181px}
+.story-list{gap:28px}
+.story{grid-template-columns:110px minmax(0,1fr);gap:15px}
+.story-photo{height:56px}
+.more{margin-top:45px}
+@media(max-width:950px){.nav{gap:14px}.navbrand{font-size:38px}.links{gap:13px}.navright{gap:10px}.search{width:150px}.news-layout{gap:22px}.story{grid-template-columns:92px minmax(0,1fr);gap:11px}}
+@media(max-width:700px){.nav{min-height:62px;justify-content:space-between;padding:9px 0}.navbrand{font-size:37px}.navright{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;padding:5px 0 12px}.navright.open{display:flex}.menu{display:block;margin-left:auto}.news-layout{grid-template-columns:1fr 1fr;gap:23px}}
+@media(max-width:430px){.nav{min-height:58px}.news-layout{grid-template-columns:1fr;gap:24px}}
+
 </style></head><body>
 <div class="favorite"><span>★</span><a href="#about">Make AlitaBlog one of your favourite sources</a><span>→</span><span class="close">×</span></div>
-<div class="masthead"><div class="wrap masthead-inner"><a class="masthead-brand" href="./" aria-label="AlitaBlog homepage"><span class="logo"><span class="alita">alita</span><span class="blog">blog</span></span><span class="brandline">A voice that moves people</span></a></div></div><header class="header"><div class="wrap nav"><button class="menu" id="menuBtn" aria-expanded="false">☰ Menu</button><div class="navright" id="navRight"><nav class="links"><a class="active" href="#latest">Latest</a><a href="#economy">Economy</a><a href="#entertainment">Entertainment</a><a href="#news">News</a><a href="#politics">Politics</a><a href="#sport">Sport</a><a href="#viral">Viral gist</a></nav><form class="search" id="searchForm"><input id="searchInput" placeholder="Search for" aria-label="Search stories"><button aria-label="Search">⌕</button></form></div></div></header>
+<header class="header"><div class="wrap nav"><a class="navbrand" href="./" aria-label="AlitaBlog homepage"><span class="alita">alita</span><span class="blog">blog</span></a><button class="menu" id="menuBtn" aria-expanded="false">☰ Menu</button><div class="navright" id="navRight"><nav class="links"><a class="active" href="#latest">Latest</a><a href="#economy">Economy</a><a href="#entertainment">Entertainment</a><a href="#news">News</a><a href="#politics">Politics</a><a href="#sport">Sport</a><a href="#viral">Viral gist</a></nav><form class="search" id="searchForm"><input id="searchInput" placeholder="Search for" aria-label="Search stories"><button aria-label="Search">⌕</button></form></div></div></header>
 <main class="wrap" id="latest"><section class="news-layout" aria-label="Latest news">
 <article class="lead"><a href="posts/emoney-kcee-community-giving-anambra.html" class="photo lead-photo" style="display:block;background-image:linear-gradient(0deg,#0005,#0000),url(https://upload.wikimedia.org/wikipedia/commons/d/d1/Kcee_pic.jpg);background-size:cover;background-position:center"><span class="photo-label">Entertainment</span></a><h1><a href="posts/emoney-kcee-community-giving-anambra.html">E-Money and Kcee turn a hometown visit into a moment of community giving</a></h1><div class="meta">31 December 2026 · ALITABLOG</div></article>
 <div class="story-list" id="columnOne">
