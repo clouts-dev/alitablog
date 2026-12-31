@@ -7,4 +7,4 @@ Official AlitaBlog website repository.
 - Pages project: `alitablog`
 - Production branch: `main`
 - Static site output directory: repository root (`.`)
-- Automatic deployments: enabled for changes across the repository.
+- Automatic deployments: enabled for root and nested repository files.
