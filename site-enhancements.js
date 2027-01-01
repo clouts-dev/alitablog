@@ -57,3 +57,20 @@ if ("serviceWorker" in navigator) {
     });
   }).catch(() => {});
 }
+
+
+// OneSignal Web SDK v16 — shared head-loaded integration for all AlitaBlog pages.
+(() => {
+  const APP_ID = "fcc1e02d-53c4-49ba-a10b-19d8fede39d3";
+  if (window.__alitaOneSignalInitQueued) return;
+  window.__alitaOneSignalInitQueued = true;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async (OneSignal) => {
+    await OneSignal.init({ appId: APP_ID });
+  });
+  const sdk = document.createElement("script");
+  sdk.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+  sdk.defer = true;
+  sdk.onerror = () => { window.__alitaOneSignalInitQueued = false; };
+  document.head.appendChild(sdk);
+})();
