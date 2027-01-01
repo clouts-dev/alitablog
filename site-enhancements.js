@@ -13,6 +13,16 @@
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
+  // Load X/Twitter embeds only when the visitor has allowed social media scripts.
+  if (document.querySelector("blockquote.twitter-tweet, .twitter-tweet")) {
+    const embedScript = document.createElement("script");
+    embedScript.type = "text/plain";
+    embedScript.dataset.consentCategory = "social";
+    embedScript.dataset.src = "https://platform.twitter.com/widgets.js";
+    embedScript.async = true;
+    document.head.appendChild(embedScript);
+  }
+
   const css = [
     '#alita-cookie-panel{position:fixed;z-index:100000;left:18px;bottom:18px;width:min(460px,calc(100vw - 36px));background:#fff;color:#181818;border:1px solid #e8e8e8;border-radius:18px;box-shadow:0 18px 60px #0003;padding:20px;font:14px/1.55 Arial,sans-serif}',
     '#alita-cookie-panel[hidden]{display:none}#alita-cookie-panel h2{font-size:18px;line-height:1.25;margin:0 0 8px;font-weight:800}#alita-cookie-panel p{margin:0 0 13px;color:#555}',
