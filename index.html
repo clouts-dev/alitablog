@@ -96,12 +96,17 @@ main{padding-top:30px}
 const btn=document.getElementById('menuBtn'),nav=document.getElementById('navRight');btn.addEventListener('click',()=>{const v=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(v));});
 document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('searchInput').value.trim().toLowerCase();const items=[...document.querySelectorAll('.story,.lead,.more-card')];let count=0;items.forEach(x=>{const match=!q||x.innerText.toLowerCase().includes(q);x.hidden=!match;if(match)count++;});if(q&&!count)alert('No matching published stories yet.');});
 </script>
-<!-- AlitaBlog WhatsApp channel CTA -->
+<!-- AlitaBlog WhatsApp and notification actions -->
 <style>
-.alita-wa-join{position:fixed;z-index:9999;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:12px 20px;border:2px solid #f2bd25;border-radius:999px;background:#c51f32;color:#fff!important;box-shadow:0 8px 28px #0003;font:800 14px/1.2 Arial,sans-serif;text-decoration:none!important;text-align:center}
-.alita-wa-join:hover{background:#a91728;color:#fff!important}.alita-wa-join .wa-icon{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#168b49;font-size:18px;flex:0 0 28px}.alita-wa-join small{display:block;font-size:10px;font-weight:600;opacity:.9;margin-top:3px}
-body{padding-bottom:78px}
-@media(max-width:480px){.alita-wa-join{bottom:10px;width:calc(100% - 20px);justify-content:center;padding:11px 14px;font-size:13px}.alita-wa-join small{font-size:9px}}
+#alita-community-actions{position:fixed;z-index:10000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px)}
+.alita-wa-join{display:flex;align-items:center;gap:10px;padding:11px 16px;border:2px solid #f2bd25;border-radius:999px;background:#c51f32;color:#fff!important;box-shadow:0 8px 28px #0003;font:800 13px/1.2 Arial,sans-serif;text-decoration:none!important;text-align:center;white-space:nowrap}
+.alita-wa-join:hover{background:#a91728}.alita-wa-join .wa-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#168b49;font-size:17px;flex:0 0 26px}
+#alita-push-open{display:inline-flex;align-items:center;justify-content:center;border:2px solid #c51f32;border-radius:999px;background:#fff;color:#c51f32;padding:11px 14px;font:800 12px/1.2 Arial,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 8px 28px #0003}
+body{padding-bottom:82px}
+@media(max-width:480px){#alita-community-actions{bottom:10px;gap:6px;width:calc(100% - 16px)}.alita-wa-join{flex:1;justify-content:center;padding:10px 8px;font-size:11px;white-space:normal}#alita-push-open{padding:10px 9px;font-size:11px}}
 </style>
-<a class="alita-wa-join" href="https://whatsapp.com/channel/0029Vb9UDOcC6ZvoGxvqYt16" target="_blank" rel="noopener noreferrer" aria-label="Join the AlitaBlog WhatsApp channel"><span class="wa-icon" aria-hidden="true">✆</span><span>Join AlitaBlog on WhatsApp<small>Follow for news, entertainment and trending gist</small></span></a>
+<div id="alita-community-actions">
+<a class="alita-wa-join" href="https://whatsapp.com/channel/0029Vb9UDOcC6ZvoGxvqYt16" target="_blank" rel="noopener noreferrer" aria-label="Join the AlitaBlog WhatsApp channel"><span class="wa-icon" aria-hidden="true">✆</span><span>Join AlitaBlog on WhatsApp</span></a>
+<button id="alita-push-open" type="button" aria-expanded="false">🔔 Notifications</button>
+</div>
 </body></html>
