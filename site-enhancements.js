@@ -43,3 +43,80 @@
     if (action === "save") { const choice = { essential:true }; panel.querySelectorAll("input[data-category]").forEach((input) => { choice[input.dataset.category] = input.checked; }); set(choice); }
   }));
 })();
+
+(() => {
+  const API = "https://mekiuquhbnorwigijsqa.supabase.co/functions/v1/alitablog-push";
+  const request = async (payload) => {
+    const response = await fetch(API, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Notification service unavailable");
+    return data;
+  };
+  const style = document.createElement("style");
+  style.textContent = `
+    #alita-push-card{position:fixed;z-index:9997;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));background:#fff;color:#171717;border:1px solid #e8e8e8;border-radius:16px;box-shadow:0 12px 40px #0002;padding:16px;font:13px/1.5 Arial,sans-serif}
+    #alita-push-card[hidden]{display:none}#alita-push-card strong{display:block;font-size:15px;margin-bottom:5px}#alita-push-card p{color:#666;margin:0 0 12px}
+    #alita-push-card .push-actions{display:flex;gap:8px;flex-wrap:wrap}#alita-push-card button{border:1px solid #ddd;border-radius:999px;background:#fff;color:#222;padding:9px 12px;font-weight:800;font-size:11px;cursor:pointer}
+    #alita-push-card button.primary{background:#c51f32;color:#fff;border-color:#c51f32}#alita-push-card button:disabled{opacity:.55;cursor:wait}#alita-push-status{font-size:11px;color:#777;margin-top:9px;min-height:16px}
+    #alita-push-open{position:fixed;z-index:9996;right:16px;bottom:16px;border:0;border-radius:999px;background:#c51f32;color:#fff;padding:11px 15px;font-weight:800;box-shadow:0 5px 20px #0002;cursor:pointer}
+    @media(max-width:520px){#alita-push-card{right:10px;bottom:10px;width:calc(100vw - 20px)}#alita-push-open{right:10px;bottom:10px}}
+  `;
+  document.head.appendChild(style);
+  const card = document.createElement("section");
+  card.id = "alita-push-card";
+  card.hidden = true;
+  card.setAttribute("aria-label","AlitaBlog notifications");
+  card.innerHTML = '<strong>Never miss a fresh story</strong><p>Get an alert when AlitaBlog publishes new stories. You can turn notifications off anytime.</p><div class="push-actions"><button class="primary" id="alita-push-enable">Turn on notifications</button><button id="alita-push-test" hidden>Send test alert</button><button id="alita-push-close">Not now</button></div><div id="alita-push-status" role="status"></div>';
+  const open = document.createElement("button");
+  open.id = "alita-push-open";
+  open.type = "button";
+  open.textContent = "🔔 Notifications";
+  open.hidden = true;
+  document.body.append(card, open);
+  const status = card.querySelector("#alita-push-status");
+  const enable = card.querySelector("#alita-push-enable");
+  const test = card.querySelector("#alita-push-test");
+  const close = () => { card.hidden = true; open.hidden = false; };
+  const b64 = (value) => { const pad = "=".repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
+  let registration, subscription;
+  async function setup() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) throw new Error("This browser does not support web push. Try the latest Chrome or Edge.");
+    registration = await navigator.serviceWorker.register("/sw.js", { scope:"/" });
+    const config = await request({action:"config"});
+    subscription = await registration.pushManager.getSubscription();
+    return config.publicKey;
+  }
+  async function enablePush() {
+    enable.disabled = true; status.textContent = "Setting up notifications…";
+    try {
+      const publicKey = await setup();
+      const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+      if (permission !== "granted") throw new Error("Notifications are blocked. Allow them in your browser site settings and try again.");
+      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(publicKey) });
+      await request({action:"subscribe",subscription:subscription.toJSON()});
+      status.textContent = "Notifications enabled on this device.";
+      enable.hidden = true; test.hidden = false;
+    } catch (error) { status.textContent = error.message || "Could not enable notifications."; }
+    finally { enable.disabled = false; }
+  }
+  enable.addEventListener("click", enablePush);
+  test.addEventListener("click", async () => {
+    test.disabled = true; status.textContent = "Sending a test alert…";
+    try { await request({action:"test",subscription:subscription.toJSON()}); status.textContent = "Test alert sent. Check your browser notifications."; }
+    catch (error) { status.textContent = error.message || "Test alert failed."; }
+    finally { test.disabled = false; }
+  });
+  card.querySelector("#alita-push-close").addEventListener("click", close);
+  open.addEventListener("click", () => { card.hidden = false; open.hidden = true; });
+  (async () => {
+    try {
+      await setup();
+      if (subscription) {
+        await request({action:"subscribe",subscription:subscription.toJSON()});
+        enable.hidden = true; test.hidden = false;
+        status.textContent = "Notifications are enabled on this device.";
+      }
+      card.hidden = false;
+    } catch (error) { status.textContent = error.message || "Notifications are not available."; card.hidden = false; }
+  })();
+})();
