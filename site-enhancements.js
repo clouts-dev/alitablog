@@ -83,7 +83,33 @@
     if (homepageStories) addDisplayUnit(homepageStories, "after");
   }
 
-  // Place one native In-feed unit after the third story in the homepage's first story column.
+  // NG Adverts 300x250 unit — homepage right-hand story column, loaded only after Marketing consent.
+(() => {
+  if (document.getElementById("adm-container-13333")) return;
+  const rightColumn = document.querySelector("main .news-layout #columnTwo");
+  if (!rightColumn) return;
+  const stories = rightColumn.querySelectorAll(":scope > .story");
+  const wrap = document.createElement("div");
+  wrap.className = "alita-ngadverts-wrap";
+  wrap.style.cssText = "width:100%;max-width:300px;min-height:250px;margin:18px auto 24px;padding:8px 0;overflow:hidden;text-align:center;";
+  const label = document.createElement("p");
+  label.textContent = "Advertisement";
+  label.style.cssText = "margin:0 0 8px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+  const container = document.createElement("div");
+  container.id = "adm-container-13333";
+  container.style.cssText = "width:100%;min-height:250px;margin:0 auto;";
+  const loader = document.createElement("script");
+  loader.type = "text/plain";
+  loader.async = true;
+  loader.dataset.consentCategory = "marketing";
+  loader.dataset.ngadverts = "true";
+  loader.dataset.src = "https://app.ngadverts.com/display/items.php?13333&7361&300&250&4&0&5";
+  wrap.append(label, container, loader);
+  if (stories.length >= 2) stories[1].insertAdjacentElement("afterend", wrap);
+  else rightColumn.appendChild(wrap);
+})();
+
+// Place one native In-feed unit after the third story in the homepage's first story column.
   const feed = document.querySelector("main .news-layout #columnOne, main .news-layout .story-list");
   const stories = feed ? feed.querySelectorAll(":scope > .story") : [];
   if (feed && stories.length >= 3 && !document.querySelector("ins.adsbygoogle[data-alita-infeed=true]")) {
@@ -117,7 +143,7 @@
   const loadPermittedScripts = (choice) => {
     document.querySelectorAll('script[type="text/plain"][data-consent-category][data-src]').forEach((old) => {
       if (choice[old.dataset.consentCategory] !== true || old.dataset.loaded === "true") return;
-      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true], ins.adsbygoogle[data-alita-multiplex=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
+      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { if (old.dataset.alitaAdsense !== "true") return; document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true], ins.adsbygoogle[data-alita-multiplex=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
