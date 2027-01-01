@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 112" role="img" aria-labelledby="title desc">
+<title id="title">AlitaBlog</title>
+<desc id="desc">AlitaBlog wordmark in gold and red with the tagline A VOICE THAT MOVES PEOPLE.</desc>
+<rect width="560" height="112" fill="#ffffff"/>
+<text x="280" y="62" text-anchor="middle" font-family="Nunito, Arial Rounded MT Bold, Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="-4">
+<tspan fill="#f2bd25">alita</tspan><tspan fill="#c51f32">blog</tspan>
+</text>
+<text x="280" y="91" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="10" font-weight="800" letter-spacing="3" fill="#555555">A VOICE THAT MOVES PEOPLE</text>
+</svg>
