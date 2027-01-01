@@ -44,76 +44,16 @@
   }));
 })();
 
-(() => {
-  const API = "https://mekiuquhbnorwigijsqa.supabase.co/functions/v1/alitablog-push";
-  const request = async (payload) => {
-    const response = await fetch(API, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Notification service unavailable");
-    return data;
-  };
-  const style = document.createElement("style");
-  style.textContent = `
-    #alita-push-card{position:fixed;z-index:10001;left:50%;transform:translateX(-50%);bottom:86px;width:min(340px,calc(100vw - 32px));background:#fff;color:#171717;border:1px solid #e8e8e8;border-radius:16px;box-shadow:0 12px 40px #0002;padding:16px;font:13px/1.5 Arial,sans-serif}
-    #alita-push-card[hidden]{display:none}#alita-push-card strong{display:block;font-size:15px;margin-bottom:5px}#alita-push-card p{color:#666;margin:0 0 12px}
-    #alita-push-card .push-actions{display:flex;gap:8px;flex-wrap:wrap}#alita-push-card button{border:1px solid #ddd;border-radius:999px;background:#fff;color:#222;padding:9px 12px;font-weight:800;font-size:11px;cursor:pointer}
-    #alita-push-card button.primary{background:#c51f32;color:#fff;border-color:#c51f32}#alita-push-card button:disabled{opacity:.55;cursor:wait}#alita-push-status{font-size:11px;color:#777;margin-top:9px;min-height:16px}
-    #alita-push-open{position:static;z-index:10000;border:0;border-radius:999px;background:#c51f32;color:#fff;padding:11px 15px;font-weight:800;box-shadow:0 5px 20px #0002;cursor:pointer}
-    @media(max-width:520px){#alita-push-card{bottom:78px;width:calc(100vw - 20px)}#alita-push-open{padding:10px 12px;font-size:11px}}
-  `;
-  document.head.appendChild(style);
-  const open = document.getElementById("alita-push-open");
-  const card = document.getElementById("alita-push-card");
-  if (!open || !card) return;
-  const status = card.querySelector("#alita-push-status");
-  const enable = card.querySelector("#alita-push-enable");
-  const test = card.querySelector("#alita-push-test");
-  const off = card.querySelector("#alita-push-off");
-  const close = () => { card.hidden = true; open.setAttribute("aria-expanded","false"); };
-  open.addEventListener("click", () => {
-    card.hidden = !card.hidden;
-    open.setAttribute("aria-expanded", String(!card.hidden));
-  });
-  off.addEventListener("click", async () => { off.disabled = true; status.textContent = "Turning notifications off…"; try { if (subscription) { await request({action:"unsubscribe",endpoint:subscription.endpoint}); await subscription.unsubscribe(); subscription = null; } enable.hidden = false; test.hidden = true; off.hidden = true; status.textContent = "Notifications turned off for this device."; } catch (error) { status.textContent = error.message || "Could not turn notifications off."; } finally { off.disabled = false; } });
-  const b64 = (value) => { const pad = "=".repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
-  let registration, subscription;
-  async function setup() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) throw new Error("This browser does not support web push. Try the latest Chrome or Edge.");
-    registration = await navigator.serviceWorker.register("/sw.js", { scope:"/" });
-    const config = await request({action:"config"});
-    subscription = await registration.pushManager.getSubscription();
-    return config.publicKey;
-  }
-  async function enablePush() {
-    enable.disabled = true; status.textContent = "Setting up notifications…";
-    try {
-      const publicKey = await setup();
-      const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-      if (permission !== "granted") throw new Error("Notifications are blocked. Allow them in your browser site settings and try again.");
-      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64(publicKey) });
-      await request({action:"subscribe",subscription:subscription.toJSON()});
-      status.textContent = "Notifications enabled on this device.";
-      enable.hidden = true; test.hidden = false;
-    } catch (error) { status.textContent = error.message || "Could not enable notifications."; }
-    finally { enable.disabled = false; }
-  }
-  enable.addEventListener("click", enablePush);
-  test.addEventListener("click", async () => {
-    test.disabled = true; status.textContent = "Sending a test alert…";
-    try { await request({action:"test",subscription:subscription.toJSON()}); status.textContent = "Test alert sent. Check your browser notifications."; }
-    catch (error) { status.textContent = error.message || "Test alert failed."; }
-    finally { test.disabled = false; }
-  });
-  card.querySelector("#alita-push-close").addEventListener("click", close);
-  (async () => {
-    try {
-      await setup();
-      if (subscription) {
-        await request({action:"subscribe",subscription:subscription.toJSON()});
-        enable.hidden = true; test.hidden = false;
-        status.textContent = "Notifications are enabled on this device.";
+
+// Remove the retired AlitaBlog custom push worker before the OneSignal migration.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => {
+    registrations.forEach((registration) => {
+      const workerUrl = registration.active?.scriptURL || registration.waiting?.scriptURL || registration.installing?.scriptURL || "";
+      if (new URL(workerUrl, location.href).pathname === "/sw.js") {
+        registration.pushManager?.getSubscription().then((subscription) => subscription?.unsubscribe()).catch(() => {});
+        registration.unregister().catch(() => {});
       }
-      card.hidden = true;
-    } catch (error) { status.textContent = error.message || "Notifications are not available."; card.hidden = true; }
-  })();
-})();
+    });
+  }).catch(() => {});
+}
