@@ -74,3 +74,105 @@ if ("serviceWorker" in navigator) {
   sdk.onerror = () => { window.__alitaOneSignalInitQueued = false; };
   document.head.appendChild(sdk);
 })();
+
+
+
+// AlitaBlog newsletter signup — homepage and every article page.
+(() => {
+  if (document.getElementById("alita-newsletter")) return;
+
+  const css = `
+    #alita-newsletter{max-width:1050px;margin:38px auto;padding:28px 30px;background:#fffaf0;border:1px solid #f0dfb4;border-radius:16px;color:#171717;font-family:Arial,sans-serif}
+    #alita-newsletter .alita-newsletter-kicker{margin:0 0 7px;color:#c51f32;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+    #alita-newsletter h2{margin:0 0 8px;font-size:clamp(21px,3vw,28px);line-height:1.2;font-weight:900;color:#171717}
+    #alita-newsletter .alita-newsletter-copy{margin:0 0 18px;color:#555;font-size:14px;line-height:1.6}
+    #alita-newsletter form{display:flex;gap:10px;align-items:stretch;max-width:680px}
+    #alita-newsletter input[type=email]{flex:1;min-width:0;border:1px solid #d9d2c4;border-radius:8px;padding:13px 14px;background:#fff;color:#171717;font-size:14px}
+    #alita-newsletter button{border:0;border-radius:8px;padding:0 22px;background:#c51f32;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+    #alita-newsletter button:disabled{opacity:.65;cursor:wait}
+    #alita-newsletter .alita-newsletter-consent{display:flex;align-items:flex-start;gap:9px;margin-top:13px;color:#555;font-size:12px;line-height:1.5}
+    #alita-newsletter .alita-newsletter-consent input{margin:2px 0 0;accent-color:#c51f32}
+    #alita-newsletter .alita-newsletter-status{min-height:18px;margin:10px 0 0;color:#333;font-size:12px}
+    #alita-newsletter .alita-newsletter-status.error{color:#b42318}
+    #alita-newsletter a{color:#c51f32;text-decoration:underline}
+    @media(max-width:560px){#alita-newsletter{margin:28px 12px;padding:22px 18px}#alita-newsletter form{flex-direction:column}#alita-newsletter button{min-height:46px}}
+  `;
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  const section = document.createElement("section");
+  section.id = "alita-newsletter";
+  section.setAttribute("aria-labelledby", "alita-newsletter-title");
+  section.innerHTML = `
+    <p class="alita-newsletter-kicker">The AlitaBlog newsletter</p>
+    <h2 id="alita-newsletter-title">Get the stories that move people.</h2>
+    <p class="alita-newsletter-copy">Join the list for important Nigerian news, entertainment, viral stories and fresh updates from AlitaBlog.</p>
+    <form id="alita-newsletter-form">
+      <input id="alita-newsletter-email" type="email" name="email" autocomplete="email" placeholder="Enter your email address" aria-label="Email address" required>
+      <button type="submit">Join newsletter</button>
+    </form>
+    <label class="alita-newsletter-consent"><input id="alita-newsletter-consent" type="checkbox" required><span>I agree to receive the AlitaBlog newsletter by email. I can unsubscribe at any time. See the <a href="/privacy-policy.html">Privacy Policy</a>.</span></label>
+    <p class="alita-newsletter-status" id="alita-newsletter-status" role="status" aria-live="polite"></p>
+  `;
+
+  const articleBody = document.querySelector("main .body");
+  const homepageMain = document.querySelector("main .news-layout");
+  const footer = document.querySelector("footer");
+  if (articleBody) {
+    articleBody.insertAdjacentElement("afterend", section);
+  } else if (homepageMain && footer) {
+    footer.parentNode.insertBefore(section, footer);
+  } else if (footer) {
+    footer.parentNode.insertBefore(section, footer);
+  } else {
+    document.body.appendChild(section);
+  }
+
+  const form = section.querySelector("#alita-newsletter-form");
+  const emailInput = section.querySelector("#alita-newsletter-email");
+  const consent = section.querySelector("#alita-newsletter-consent");
+  const button = form.querySelector("button");
+  const status = section.querySelector("#alita-newsletter-status");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const email = emailInput.value.trim().toLowerCase();
+    if (!emailInput.checkValidity()) { emailInput.reportValidity(); return; }
+    if (!consent.checked) {
+      status.textContent = "Please tick the consent box before subscribing.";
+      status.classList.add("error");
+      consent.focus();
+      return;
+    }
+
+    button.disabled = true;
+    status.classList.remove("error");
+    status.textContent = "Adding your email to the newsletter list…";
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async (OneSignal) => {
+      try {
+        await OneSignal.User.addEmail(email);
+        try {
+          await OneSignal.User.addTags({
+            newsletter_subscribed: "true",
+            newsletter_consent: "email",
+            newsletter_consent_date: new Date().toISOString(),
+            newsletter_signup_source: location.pathname
+          });
+        } catch (tagError) {
+          console.warn("AlitaBlog newsletter tags could not be saved:", tagError);
+        }
+        status.textContent = "Thank you — your email has been added to the AlitaBlog newsletter list.";
+        form.reset();
+      } catch (error) {
+        console.error("AlitaBlog newsletter signup failed:", error);
+        status.textContent = "We could not complete your subscription just now. Please try again shortly.";
+        status.classList.add("error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  });
+})();
