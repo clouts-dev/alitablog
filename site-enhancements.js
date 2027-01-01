@@ -42,11 +42,4 @@
     if (action === "accept") { set({ essential:true, analytics:true, social:true, marketing:true }); return; }
     if (action === "save") { const choice = { essential:true }; panel.querySelectorAll("input[data-category]").forEach((input) => { choice[input.dataset.category] = input.checked; }); set(choice); }
   }));
-  const splash = document.getElementById("alita-splash");
-  if (splash) {
-    const started = performance.now();
-    const finish = () => { const wait = Math.max(0,750-(performance.now()-started)); setTimeout(() => { splash.classList.add("is-leaving"); setTimeout(() => splash.remove(),450); },wait); };
-    if (document.readyState === "complete") finish(); else window.addEventListener("load",finish,{once:true});
-    setTimeout(() => { if (document.getElementById("alita-splash")) { splash.classList.add("is-leaving"); setTimeout(() => splash.remove(),450); } },5000);
-  }
 })();
