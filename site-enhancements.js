@@ -54,12 +54,12 @@
   };
   const style = document.createElement("style");
   style.textContent = `
-    #alita-push-card{position:fixed;z-index:9997;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));background:#fff;color:#171717;border:1px solid #e8e8e8;border-radius:16px;box-shadow:0 12px 40px #0002;padding:16px;font:13px/1.5 Arial,sans-serif}
+    #alita-push-card{position:fixed;z-index:10001;left:50%;transform:translateX(-50%);bottom:86px;width:min(340px,calc(100vw - 32px));background:#fff;color:#171717;border:1px solid #e8e8e8;border-radius:16px;box-shadow:0 12px 40px #0002;padding:16px;font:13px/1.5 Arial,sans-serif}
     #alita-push-card[hidden]{display:none}#alita-push-card strong{display:block;font-size:15px;margin-bottom:5px}#alita-push-card p{color:#666;margin:0 0 12px}
     #alita-push-card .push-actions{display:flex;gap:8px;flex-wrap:wrap}#alita-push-card button{border:1px solid #ddd;border-radius:999px;background:#fff;color:#222;padding:9px 12px;font-weight:800;font-size:11px;cursor:pointer}
     #alita-push-card button.primary{background:#c51f32;color:#fff;border-color:#c51f32}#alita-push-card button:disabled{opacity:.55;cursor:wait}#alita-push-status{font-size:11px;color:#777;margin-top:9px;min-height:16px}
-    #alita-push-open{position:fixed;z-index:9996;right:16px;bottom:16px;border:0;border-radius:999px;background:#c51f32;color:#fff;padding:11px 15px;font-weight:800;box-shadow:0 5px 20px #0002;cursor:pointer}
-    @media(max-width:520px){#alita-push-card{right:10px;bottom:10px;width:calc(100vw - 20px)}#alita-push-open{right:10px;bottom:10px}}
+    #alita-push-open{position:static;z-index:10000;border:0;border-radius:999px;background:#c51f32;color:#fff;padding:11px 15px;font-weight:800;box-shadow:0 5px 20px #0002;cursor:pointer}
+    @media(max-width:520px){#alita-push-card{bottom:78px;width:calc(100vw - 20px)}#alita-push-open{padding:10px 12px;font-size:11px}}
   `;
   document.head.appendChild(style);
   const card = document.createElement("section");
@@ -71,8 +71,23 @@
   open.id = "alita-push-open";
   open.type = "button";
   open.textContent = "🔔 Notifications";
-  open.hidden = true;
-  document.body.append(card, open);
+  open.hidden = false;
+  const whatsapp = document.querySelector(".alita-wa-join");
+  if (whatsapp) {
+    const bar = document.createElement("div");
+    bar.id = "alita-community-actions";
+    bar.style.cssText = "position:fixed;z-index:10000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px)";
+    whatsapp.parentNode.insertBefore(bar, whatsapp);
+    bar.append(whatsapp, open);
+    whatsapp.style.cssText += ";position:static;left:auto;bottom:auto;transform:none;max-width:none;width:auto;margin:0;padding:10px 14px;white-space:normal";
+    whatsapp.querySelector("small")?.remove();
+    document.body.append(card);
+    const mobile = document.createElement("style");
+    mobile.textContent = "@media(max-width:520px){#alita-community-actions{bottom:10px;gap:6px;width:calc(100% - 16px)}#alita-community-actions .alita-wa-join{flex:1;justify-content:center;font-size:11px;padding:10px 8px}#alita-push-open{white-space:nowrap}}";
+    document.head.appendChild(mobile);
+  } else {
+    document.body.append(card, open);
+  }
   const status = card.querySelector("#alita-push-status");
   const enable = card.querySelector("#alita-push-enable");
   const test = card.querySelector("#alita-push-test");
@@ -109,7 +124,7 @@
     finally { test.disabled = false; }
   });
   card.querySelector("#alita-push-close").addEventListener("click", close);
-  open.addEventListener("click", () => { card.hidden = false; open.hidden = true; });
+  open.addEventListener("click", () => { card.hidden = !card.hidden; });
   (async () => {
     try {
       await setup();
@@ -118,7 +133,7 @@
         enable.hidden = true; test.hidden = false;
         status.textContent = "Notifications are enabled on this device.";
       }
-      card.hidden = false;
-    } catch (error) { status.textContent = error.message || "Notifications are not available."; card.hidden = false; }
+      card.hidden = true;
+    } catch (error) { status.textContent = error.message || "Notifications are not available."; card.hidden = true; }
   })();
 })();
