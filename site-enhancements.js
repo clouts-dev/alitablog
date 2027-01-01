@@ -179,13 +179,16 @@ if ("serviceWorker" in navigator) {
 
 
 // AlitaBlog branded editorial news cards for published article hero images.
-// Uses each article's existing photograph, headline, category and date; never invents imagery.
+// Supports the archive's existing figure.hero, figure.hero-image and img.hero structures.
+// It never substitutes the logo or invents a photograph for a text/video-only story.
 (() => {
   const main = document.querySelector("main.wrap");
   if (!main || document.querySelector(".alita-news-card")) return;
-  const hero = main.querySelector("img.hero");
   const headline = main.querySelector("h1");
-  if (!hero || !headline) return;
+  if (!headline) return;
+
+  const mediaFigure = main.querySelector("figure.hero img, figure.hero-image img, img.hero");
+  if (!mediaFigure) return; // No verified editorial photograph: leave the story untouched.
 
   const category = main.querySelector(".cat")?.textContent?.trim() || "NEWS";
   const date = main.querySelector("time")?.textContent?.trim() || "";
@@ -193,6 +196,15 @@ if ("serviceWorker" in navigator) {
   const card = document.createElement("figure");
   card.className = "alita-news-card";
   card.setAttribute("aria-label", "AlitaBlog branded news card: " + headline.textContent.trim());
+
+  const image = mediaFigure.cloneNode(true);
+  image.removeAttribute("width");
+  image.removeAttribute("height");
+  image.className = "alita-news-card-image";
+  image.loading = "eager";
+  image.decoding = "async";
+  card.appendChild(image);
+
   const brand = document.createElement("div");
   brand.className = "alita-news-card-brand";
   const logo = document.createElement("img");
@@ -202,6 +214,8 @@ if ("serviceWorker" in navigator) {
   const label = document.createElement("span");
   label.textContent = category.toUpperCase();
   brand.appendChild(label);
+  card.appendChild(brand);
+
   const copy = document.createElement("figcaption");
   copy.className = "alita-news-card-copy";
   const title = document.createElement("strong");
@@ -215,16 +229,20 @@ if ("serviceWorker" in navigator) {
   const stamp = document.createElement("small");
   stamp.textContent = date ? date + "  •  ALITABLOG" : "ALITABLOG  •  A VOICE THAT MOVES PEOPLE";
   copy.appendChild(stamp);
-  card.appendChild(hero);
-  card.appendChild(brand);
   card.appendChild(copy);
-  hero.insertAdjacentElement("beforebegin", card);
+
+  const sourceFigure = mediaFigure.closest("figure");
+  if (sourceFigure && sourceFigure.parentElement === main) {
+    sourceFigure.replaceWith(card);
+  } else {
+    mediaFigure.replaceWith(card);
+  }
 
   const css = document.createElement("style");
   css.textContent = `
     .alita-news-card{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;max-height:560px;margin:26px 0 32px;border-radius:12px;background:#111;box-shadow:0 10px 28px rgba(0,0,0,.14)}
-    .alita-news-card>img.hero{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;margin:0;border:0;border-radius:0;z-index:0}
-    .alita-news-card:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 34%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.88) 100%)}
+    .alita-news-card-image{position:absolute;z-index:0;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;margin:0;border:0;border-radius:0}
+    .alita-news-card:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 34%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.88) 100%)}
     .alita-news-card-brand{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px}
     .alita-news-card-brand img{display:block;width:clamp(112px,23%,190px);max-height:42px;object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 4px #0008)}
     .alita-news-card-brand span{background:#f2bd25;color:#171717;padding:7px 11px;border-radius:3px;font:900 10px/1 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
