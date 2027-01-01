@@ -62,14 +62,9 @@
     @media(max-width:520px){#alita-push-card{bottom:78px;width:calc(100vw - 20px)}#alita-push-open{padding:10px 12px;font-size:11px}}
   `;
   document.head.appendChild(style);
-  const card = document.createElement("section");
-  card.id = "alita-push-card";
-  card.hidden = true;
-  card.setAttribute("aria-label","AlitaBlog notifications");
-  card.innerHTML = '<strong>Never miss a fresh story</strong><p>Get an alert when AlitaBlog publishes new stories. You can turn notifications off anytime.</p><div class="push-actions"><button class="primary" id="alita-push-enable">Turn on notifications</button><button id="alita-push-test" hidden>Send test alert</button><button id="alita-push-off" hidden>Turn off</button><button id="alita-push-close">Not now</button></div><div id="alita-push-status" role="status"></div>';
   const open = document.getElementById("alita-push-open");
-  if (!open) return;
-  document.body.append(card);
+  const card = document.getElementById("alita-push-card");
+  if (!open || !card) return;
   const status = card.querySelector("#alita-push-status");
   const enable = card.querySelector("#alita-push-enable");
   const test = card.querySelector("#alita-push-test");
@@ -106,7 +101,6 @@
     finally { test.disabled = false; }
   });
   card.querySelector("#alita-push-close").addEventListener("click", close);
-  open.addEventListener("click", () => { card.hidden = !card.hidden; open.setAttribute("aria-expanded", String(!card.hidden)); });
   (async () => {
     try {
       await setup();
