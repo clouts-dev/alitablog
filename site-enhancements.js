@@ -11,7 +11,7 @@
   document.head.appendChild(placeholder);
 })();
 
-// AlitaBlog responsive Display and In-feed ad units — render only after Marketing consent.
+// AlitaBlog responsive Display, In-feed and In-article ad units — render only after Marketing consent.
 (() => {
   const CLIENT = "ca-pub-4790081828306768";
   const addDisplayUnit = (anchor, position) => {
@@ -40,6 +40,26 @@
     const paragraphs = articleBody.querySelectorAll("p");
     if (paragraphs.length >= 3) addDisplayUnit(paragraphs[2], "after");
     else addDisplayUnit(articleBody, "after");
+
+    // Place the In-article unit after paragraph six, only on sufficiently long articles.
+    if (paragraphs.length >= 7 && !document.querySelector("ins.adsbygoogle[data-alita-inarticle=true]")) {
+      const wrap = document.createElement("div");
+      wrap.className = "alita-inarticle-ad-wrap";
+      wrap.style.cssText = "max-width:100%;margin:30px auto;padding:12px 0;overflow:hidden;";
+      const label = document.createElement("p");
+      label.textContent = "Advertisement";
+      label.style.cssText = "margin:0 0 8px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+      const ad = document.createElement("ins");
+      ad.className = "adsbygoogle";
+      ad.style.cssText = "display:block;text-align:center;";
+      ad.setAttribute("data-ad-layout", "in-article");
+      ad.setAttribute("data-ad-format", "fluid");
+      ad.setAttribute("data-ad-client", CLIENT);
+      ad.setAttribute("data-ad-slot", "4553544281");
+      ad.setAttribute("data-alita-inarticle", "true");
+      wrap.append(label, ad);
+      paragraphs[5].insertAdjacentElement("afterend", wrap);
+    }
   } else {
     const homepageStories = document.querySelector("main .news-layout");
     if (homepageStories) addDisplayUnit(homepageStories, "after");
@@ -79,7 +99,7 @@
   const loadPermittedScripts = (choice) => {
     document.querySelectorAll('script[type="text/plain"][data-consent-category][data-src]').forEach((old) => {
       if (choice[old.dataset.consentCategory] !== true || old.dataset.loaded === "true") return;
-      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
+      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
