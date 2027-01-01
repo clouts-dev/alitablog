@@ -60,6 +60,24 @@
       wrap.append(label, ad);
       paragraphs[5].insertAdjacentElement("afterend", wrap);
     }
+    // Place the responsive Multiplex unit at the end of article content.
+    if (!document.querySelector("ins.adsbygoogle[data-alita-multiplex=true]")) {
+      const wrap = document.createElement("div");
+      wrap.className = "alita-multiplex-ad-wrap";
+      wrap.style.cssText = "max-width:100%;margin:34px auto 28px;padding:12px 0;overflow:hidden;";
+      const label = document.createElement("p");
+      label.textContent = "Advertisement";
+      label.style.cssText = "margin:0 0 9px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+      const ad = document.createElement("ins");
+      ad.className = "adsbygoogle";
+      ad.style.cssText = "display:block;";
+      ad.setAttribute("data-ad-format", "autorelaxed");
+      ad.setAttribute("data-ad-client", CLIENT);
+      ad.setAttribute("data-ad-slot", "2390415375");
+      ad.setAttribute("data-alita-multiplex", "true");
+      wrap.append(label, ad);
+      articleBody.insertAdjacentElement("afterend", wrap);
+    }
   } else {
     const homepageStories = document.querySelector("main .news-layout");
     if (homepageStories) addDisplayUnit(homepageStories, "after");
@@ -99,7 +117,7 @@
   const loadPermittedScripts = (choice) => {
     document.querySelectorAll('script[type="text/plain"][data-consent-category][data-src]').forEach((old) => {
       if (choice[old.dataset.consentCategory] !== true || old.dataset.loaded === "true") return;
-      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
+      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true], ins.adsbygoogle[data-alita-multiplex=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
