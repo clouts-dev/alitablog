@@ -176,3 +176,63 @@ if ("serviceWorker" in navigator) {
     });
   });
 })();
+
+
+// AlitaBlog branded editorial news cards for published article hero images.
+// Uses each article's existing photograph, headline, category and date; never invents imagery.
+(() => {
+  const main = document.querySelector("main.wrap");
+  if (!main || document.querySelector(".alita-news-card")) return;
+  const hero = main.querySelector("img.hero");
+  const headline = main.querySelector("h1");
+  if (!hero || !headline) return;
+
+  const category = main.querySelector(".cat")?.textContent?.trim() || "NEWS";
+  const date = main.querySelector("time")?.textContent?.trim() || "";
+  const description = main.querySelector(".dek")?.textContent?.trim() || "";
+  const card = document.createElement("figure");
+  card.className = "alita-news-card";
+  card.setAttribute("aria-label", "AlitaBlog branded news card: " + headline.textContent.trim());
+  const brand = document.createElement("div");
+  brand.className = "alita-news-card-brand";
+  const logo = document.createElement("img");
+  logo.src = "/alitablog-logo.svg";
+  logo.alt = "AlitaBlog";
+  brand.appendChild(logo);
+  const label = document.createElement("span");
+  label.textContent = category.toUpperCase();
+  brand.appendChild(label);
+  const copy = document.createElement("figcaption");
+  copy.className = "alita-news-card-copy";
+  const title = document.createElement("strong");
+  title.textContent = headline.textContent.trim();
+  copy.appendChild(title);
+  if (description) {
+    const dek = document.createElement("span");
+    dek.textContent = description;
+    copy.appendChild(dek);
+  }
+  const stamp = document.createElement("small");
+  stamp.textContent = date ? date + "  •  ALITABLOG" : "ALITABLOG  •  A VOICE THAT MOVES PEOPLE";
+  copy.appendChild(stamp);
+  card.appendChild(hero);
+  card.appendChild(brand);
+  card.appendChild(copy);
+  hero.insertAdjacentElement("beforebegin", card);
+
+  const css = document.createElement("style");
+  css.textContent = `
+    .alita-news-card{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;max-height:560px;margin:26px 0 32px;border-radius:12px;background:#111;box-shadow:0 10px 28px rgba(0,0,0,.14)}
+    .alita-news-card>img.hero{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;margin:0;border:0;border-radius:0;z-index:-2}
+    .alita-news-card:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,transparent 34%,rgba(0,0,0,.12) 48%,rgba(0,0,0,.88) 100%)}
+    .alita-news-card-brand{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px}
+    .alita-news-card-brand img{display:block;width:clamp(112px,23%,190px);max-height:42px;object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 4px #0008)}
+    .alita-news-card-brand span{background:#f2bd25;color:#171717;padding:7px 11px;border-radius:3px;font:900 10px/1 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+    .alita-news-card-copy{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;padding:clamp(16px,3vw,30px);color:#fff}
+    .alita-news-card-copy strong{max-width:950px;font:900 clamp(20px,3.6vw,42px)/1.08 Arial,sans-serif;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 8px #0008}
+    .alita-news-card-copy span{max-width:780px;color:#f3f3f3;font:500 clamp(11px,1.35vw,15px)/1.4 Arial,sans-serif}
+    .alita-news-card-copy small{align-self:flex-start;margin-top:3px;padding-top:9px;border-top:2px solid #f2bd25;color:#f2bd25;font:800 9px/1.2 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+    @media(max-width:560px){.alita-news-card{aspect-ratio:4/3;border-radius:8px}.alita-news-card-brand{padding:11px 12px}.alita-news-card-brand img{width:112px;max-height:30px}.alita-news-card-brand span{font-size:8px;padding:6px 8px}.alita-news-card-copy{gap:6px;padding:14px}.alita-news-card-copy strong{font-size:clamp(19px,6vw,27px)}.alita-news-card-copy span{font-size:11px;line-height:1.3}.alita-news-card-copy small{font-size:8px}}
+  `;
+  document.head.appendChild(css);
+})();
