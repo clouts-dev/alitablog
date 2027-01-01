@@ -67,27 +67,9 @@
   card.hidden = true;
   card.setAttribute("aria-label","AlitaBlog notifications");
   card.innerHTML = '<strong>Never miss a fresh story</strong><p>Get an alert when AlitaBlog publishes new stories. You can turn notifications off anytime.</p><div class="push-actions"><button class="primary" id="alita-push-enable">Turn on notifications</button><button id="alita-push-test" hidden>Send test alert</button><button id="alita-push-off" hidden>Turn off</button><button id="alita-push-close">Not now</button></div><div id="alita-push-status" role="status"></div>';
-  const open = document.createElement("button");
-  open.id = "alita-push-open";
-  open.type = "button";
-  open.textContent = "🔔 Notifications";
-  open.hidden = false;
-  const whatsapp = document.querySelector(".alita-wa-join");
-  if (whatsapp) {
-    const bar = document.createElement("div");
-    bar.id = "alita-community-actions";
-    bar.style.cssText = "position:fixed;z-index:10000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:calc(100% - 20px)";
-    whatsapp.parentNode.insertBefore(bar, whatsapp);
-    bar.append(whatsapp, open);
-    whatsapp.style.cssText += ";position:static;left:auto;bottom:auto;transform:none;max-width:none;width:auto;margin:0;padding:10px 14px;white-space:normal";
-    whatsapp.querySelector("small")?.remove();
-    document.body.append(card);
-    const mobile = document.createElement("style");
-    mobile.textContent = "@media(max-width:520px){#alita-community-actions{bottom:10px;gap:6px;width:calc(100% - 16px)}#alita-community-actions .alita-wa-join{flex:1;justify-content:center;font-size:11px;padding:10px 8px}#alita-push-open{white-space:nowrap}}";
-    document.head.appendChild(mobile);
-  } else {
-    document.body.append(card, open);
-  }
+  const open = document.getElementById("alita-push-open");
+  if (!open) return;
+  document.body.append(card);
   const status = card.querySelector("#alita-push-status");
   const enable = card.querySelector("#alita-push-enable");
   const test = card.querySelector("#alita-push-test");
@@ -124,7 +106,7 @@
     finally { test.disabled = false; }
   });
   card.querySelector("#alita-push-close").addEventListener("click", close);
-  open.addEventListener("click", () => { card.hidden = !card.hidden; });
+  open.addEventListener("click", () => { card.hidden = !card.hidden; open.setAttribute("aria-expanded", String(!card.hidden)); });
   (async () => {
     try {
       await setup();
