@@ -187,8 +187,9 @@ if ("serviceWorker" in navigator) {
   const headline = main.querySelector("h1");
   if (!headline) return;
 
-  const mediaFigure = main.querySelector("figure.hero img, figure.hero-image img, img.hero");
-  if (!mediaFigure) return; // No verified editorial photograph: leave the story untouched.
+  const mediaFigure = main.querySelector("figure.hero img, figure.hero-image img, img.hero, main figure img:not(.brand-logo)");
+  const ogImage = document.querySelector('meta[property="og:image"]')?.content?.trim();
+  if (!mediaFigure && !ogImage) return; // No story photograph available: do not invent one.
 
   const category = main.querySelector(".cat")?.textContent?.trim() || "NEWS";
   const date = main.querySelector("time")?.textContent?.trim() || "";
@@ -197,7 +198,8 @@ if ("serviceWorker" in navigator) {
   card.className = "alita-news-card";
   card.setAttribute("aria-label", "AlitaBlog branded news card: " + headline.textContent.trim());
 
-  const image = mediaFigure.cloneNode(true);
+  const image = mediaFigure ? mediaFigure.cloneNode(true) : document.createElement("img");
+  if (!mediaFigure) { image.src = ogImage; image.alt = headline.textContent.trim(); }
   image.removeAttribute("width");
   image.removeAttribute("height");
   image.className = "alita-news-card-image";
@@ -231,11 +233,14 @@ if ("serviceWorker" in navigator) {
   copy.appendChild(stamp);
   card.appendChild(copy);
 
-  const sourceFigure = mediaFigure.closest("figure");
+  const sourceFigure = mediaFigure?.closest("figure");
   if (sourceFigure && sourceFigure.parentElement === main) {
     sourceFigure.replaceWith(card);
-  } else {
+  } else if (mediaFigure) {
     mediaFigure.replaceWith(card);
+  } else {
+    const dek = main.querySelector(".dek");
+    (dek || headline).insertAdjacentElement("afterend", card);
   }
 
   const css = document.createElement("style");
