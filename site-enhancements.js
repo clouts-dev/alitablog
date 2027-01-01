@@ -1,3 +1,16 @@
+// Google AdSense Auto ads — load only after the visitor allows marketing technologies.
+(() => {
+  if (document.querySelector('script[data-alita-adsense="true"]')) return;
+  const placeholder = document.createElement("script");
+  placeholder.type = "text/plain";
+  placeholder.async = true;
+  placeholder.setAttribute("crossorigin", "anonymous");
+  placeholder.dataset.consentCategory = "marketing";
+  placeholder.dataset.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4790081828306768";
+  placeholder.dataset.alitaAdsense = "true";
+  document.head.appendChild(placeholder);
+})();
+
 (() => {
   const KEY = "alita_cookie_consent_v1";
   const readChoice = () => { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } };
@@ -9,7 +22,7 @@
   const loadPermittedScripts = (choice) => {
     document.querySelectorAll('script[type="text/plain"][data-consent-category][data-src]').forEach((old) => {
       if (choice[old.dataset.consentCategory] !== true || old.dataset.loaded === "true") return;
-      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer");
+      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin"));
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
