@@ -77,7 +77,8 @@
   const enable = card.querySelector("#alita-push-enable");
   const test = card.querySelector("#alita-push-test");
   const off = card.querySelector("#alita-push-off");
-  const close = () => { card.hidden = true; open.hidden = false; };\n  off.addEventListener("click", async () => { off.disabled = true; status.textContent = "Turning notifications off…"; try { if (subscription) { await request({action:"unsubscribe",endpoint:subscription.endpoint}); await subscription.unsubscribe(); subscription = null; } enable.hidden = false; test.hidden = true; off.hidden = true; status.textContent = "Notifications turned off for this device."; } catch (error) { status.textContent = error.message || "Could not turn notifications off."; } finally { off.disabled = false; } });
+  const close = () => { card.hidden = true; open.hidden = false; };
+  off.addEventListener("click", async () => { off.disabled = true; status.textContent = "Turning notifications off…"; try { if (subscription) { await request({action:"unsubscribe",endpoint:subscription.endpoint}); await subscription.unsubscribe(); subscription = null; } enable.hidden = false; test.hidden = true; off.hidden = true; status.textContent = "Notifications turned off for this device."; } catch (error) { status.textContent = error.message || "Could not turn notifications off."; } finally { off.disabled = false; } });
   const b64 = (value) => { const pad = "=".repeat((4 - value.length % 4) % 4); const raw = atob((value + pad).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(raw, c => c.charCodeAt(0)); };
   let registration, subscription;
   async function setup() {
