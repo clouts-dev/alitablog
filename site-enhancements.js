@@ -393,3 +393,72 @@ if ("serviceWorker" in navigator) {
   `;
   document.head.appendChild(css);
 })();
+
+
+// AlitaBlog official social profiles — shared follow panel across the site.
+(() => {
+  if (document.getElementById("alita-social-follow")) return;
+  const links = [
+    { name: "Facebook", handle: "@TheAlitaBlog", url: "https://www.facebook.com/TheAlitaBlog/", icon: "f" },
+    { name: "Instagram", handle: "@thealitablog", url: "https://www.instagram.com/thealitablog/", icon: "◎" },
+    { name: "X", handle: "@TheAlitaBlog", url: "https://x.com/TheAlitaBlog", icon: "𝕏" },
+    { name: "YouTube", handle: "@TheAlitaBlog", url: "https://www.youtube.com/@TheAlitaBlog", icon: "▶" },
+    { name: "TikTok", handle: "@thealitablog", url: "https://www.tiktok.com/@thealitablog", icon: "♪" },
+    { name: "WhatsApp Channel", handle: "Join AlitaBlog", url: "https://whatsapp.com/channel/0029Vb9UDOcC6ZvoGxvqYt16", icon: "✆" }
+  ];
+  const section = document.createElement("section");
+  section.id = "alita-social-follow";
+  section.setAttribute("aria-labelledby", "alita-social-title");
+  section.innerHTML = '<div class="alita-social-inner"><div class="alita-social-heading"><span>STAY CONNECTED</span><h2 id="alita-social-title">Follow AlitaBlog</h2><p>Get the latest stories, entertainment updates and viral gist wherever you are.</p></div><div class="alita-social-links"></div></div>';
+  const list = section.querySelector(".alita-social-links");
+  links.forEach((item) => {
+    const a = document.createElement("a");
+    a.className = "alita-social-link" + (item.name === "WhatsApp Channel" ? " alita-social-whatsapp" : "");
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", item.name + " " + item.handle + " — opens in a new tab");
+    const icon = document.createElement("span");
+    icon.className = "alita-social-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = item.icon;
+    const copy = document.createElement("span");
+    copy.className = "alita-social-copy";
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    const handle = document.createElement("small");
+    handle.textContent = item.handle;
+    copy.append(name, handle);
+    const arrow = document.createElement("span");
+    arrow.className = "alita-social-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    a.append(icon, copy, arrow);
+    list.appendChild(a);
+  });
+  const css = document.createElement("style");
+  css.textContent = `
+    #alita-social-follow{background:#171717;color:#fff;border-top:1px solid #333;padding:30px 16px 34px}
+    #alita-social-follow .alita-social-inner{width:min(1050px,100%);margin:0 auto}
+    #alita-social-follow .alita-social-heading{text-align:center;margin:0 auto 20px}
+    #alita-social-follow .alita-social-heading>span{color:#f2bd25;font:800 10px/1.4 Arial,sans-serif;letter-spacing:.18em}
+    #alita-social-follow h2{margin:6px 0;color:#fff;font:900 25px/1.2 Arial,sans-serif}
+    #alita-social-follow p{margin:0;color:#bbb;font:13px/1.6 Arial,sans-serif}
+    #alita-social-follow .alita-social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+    #alita-social-follow .alita-social-link{display:flex;align-items:center;gap:11px;min-width:0;padding:12px 13px;border:1px solid #393939;border-radius:9px;background:#202020;color:#fff;text-decoration:none;transition:border-color .18s,transform .18s}
+    #alita-social-follow .alita-social-link:hover{border-color:#f2bd25;transform:translateY(-2px)}
+    #alita-social-follow .alita-social-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#f2bd25;color:#171717;font:900 19px/1 Arial,sans-serif}
+    #alita-social-follow .alita-social-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+    #alita-social-follow .alita-social-copy strong{font:800 12px/1.3 Arial,sans-serif}
+    #alita-social-follow .alita-social-copy small{color:#bbb;font:11px/1.3 Arial,sans-serif;overflow-wrap:anywhere}
+    #alita-social-follow .alita-social-arrow{margin-left:auto;color:#f2bd25;font-size:17px}
+    #alita-social-follow .alita-social-whatsapp{border-color:#267d4d}
+    #alita-social-follow .alita-social-whatsapp .alita-social-icon{background:#168b49;color:#fff}
+    @media(max-width:650px){#alita-social-follow .alita-social-links{grid-template-columns:repeat(2,minmax(0,1fr))}#alita-social-follow{padding:25px 14px 28px}}
+    @media(max-width:390px){#alita-social-follow .alita-social-links{grid-template-columns:1fr}#alita-social-follow h2{font-size:22px}}
+  `;
+  document.head.appendChild(css);
+  const footer = document.querySelector("footer");
+  if (footer) footer.appendChild(section);
+  else document.body.appendChild(section);
+})();
