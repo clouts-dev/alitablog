@@ -559,8 +559,11 @@ if ("serviceWorker" in navigator) {
 })();
 
 
-// AlitaBlog compact social dock — clickable social icons beside WhatsApp on every page.
+// AlitaBlog compact social dock — exactly one WhatsApp CTA and one social rail per page.
 (() => {
+  if (window.__ALITA_COMMUNITY_DOCK_INITIALIZED__) return;
+  window.__ALITA_COMMUNITY_DOCK_INITIALIZED__ = true;
+
   const profiles=[
     ["Facebook","https://www.facebook.com/TheAlitaBlog/",'<path d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.3v3h2.8v8z"/>'],
     ["Instagram","https://www.instagram.com/thealitablog/",'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6.5" r="1"/>'],
@@ -568,40 +571,52 @@ if ("serviceWorker" in navigator) {
     ["YouTube","https://www.youtube.com/@TheAlitaBlog",'<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/>'],
     ["TikTok","https://www.tiktok.com/@thealitablog",'<path d="M14 3v11.1a4.1 4.1 0 1 1-3-4V7a7.2 7.2 0 1 0 6.2 7.1V8.7c1.3 1 2.8 1.5 4.3 1.5V7a5.5 5.5 0 0 1-4.5-4z"/>']
   ];
-  const dock=document.getElementById("alita-community-actions")||(()=>{
-    const el=document.createElement("div");el.id="alita-community-actions";document.body.appendChild(el);return el;
-  })();
-  let wa=dock.querySelector(".alita-wa-join");
-  if(!wa){
-    wa=document.createElement("a");wa.className="alita-wa-join";
-    wa.href="https://whatsapp.com/channel/0029Vb9UDOcC6ZvoGxvqYt16";
-    wa.target="_blank";wa.rel="noopener noreferrer";
-    wa.setAttribute("aria-label","Join the AlitaBlog WhatsApp Channel");
-    wa.innerHTML='<span class="wa-icon" aria-hidden="true">✆</span><span>Join our WhatsApp Channel</span>';
-    dock.appendChild(wa);
+
+  const dock = document.getElementById("alita-community-actions") || document.createElement("div");
+  dock.id = "alita-community-actions";
+  if (!dock.isConnected) document.body.appendChild(dock);
+
+  // Older article templates may contain their own floating CTA. Adopt one and
+  // remove every duplicate before rendering the shared dock.
+  const existingButtons = Array.from(document.querySelectorAll("a.alita-wa-join"));
+  let wa = existingButtons.shift() || document.createElement("a");
+  existingButtons.forEach(button => button.remove());
+  wa.className = "alita-wa-join";
+  wa.href = "https://whatsapp.com/channel/0029Vb9UDOcC6ZvoGxvqYt16";
+  wa.target = "_blank";
+  wa.rel = "noopener noreferrer";
+  wa.setAttribute("aria-label","Join the AlitaBlog WhatsApp Channel");
+  wa.innerHTML = '<span class="wa-icon" aria-hidden="true">✆</span><span>Join our WhatsApp Channel</span>';
+  if (wa.parentElement !== dock) dock.appendChild(wa);
+
+  // Remove any stale duplicate social rails, then create one fresh rail.
+  dock.querySelectorAll(".alita-social-mini").forEach((rail, index) => { if (index > 0) rail.remove(); });
+  if (!dock.querySelector(".alita-social-mini")) {
+    const rail=document.createElement("nav");rail.className="alita-social-mini";
+    rail.setAttribute("aria-label","AlitaBlog social media links");
+    profiles.forEach(([name,url,svg])=>{
+      const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
+      a.title="AlitaBlog on "+name;a.setAttribute("aria-label","Visit AlitaBlog on "+name);
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+svg+'</svg>';
+      rail.appendChild(a);
+    });
+    dock.insertBefore(rail,wa);
   }
-  if(dock.querySelector(".alita-social-mini"))return;
-  const rail=document.createElement("nav");rail.className="alita-social-mini";
-  rail.setAttribute("aria-label","AlitaBlog social media links");
-  profiles.forEach(([name,url,svg])=>{
-    const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";
-    a.title="AlitaBlog on "+name;a.setAttribute("aria-label","Visit AlitaBlog on "+name);
-    a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+svg+'</svg>';
-    rail.appendChild(a);
-  });
-  dock.insertBefore(rail,wa);
-  const style=document.createElement("style");style.id="alita-social-mini-styles";
-  style.textContent=`
-    #alita-community-actions{position:fixed;z-index:10000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:calc(100% - 20px)}
-    .alita-social-mini{display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e8e8e8;border-radius:999px;background:#fff;box-shadow:0 8px 28px #0002}
-    .alita-social-mini a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3f3f3;color:#222;text-decoration:none}
-    .alita-social-mini a:hover{background:#f2bd25;transform:translateY(-2px)}
-    .alita-social-mini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .alita-wa-join{display:flex;align-items:center;gap:10px;padding:11px 16px;border:2px solid #f2bd25;border-radius:999px;background:#c51f32;color:#fff!important;box-shadow:0 8px 28px #0003;font:800 13px/1.2 Arial,sans-serif;text-decoration:none!important;text-align:center;white-space:nowrap}
-    .alita-wa-join:hover{background:#a91728}.alita-wa-join .wa-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#168b49;font-size:17px;flex:0 0 26px}
-    body{padding-bottom:82px}
-    @media(max-width:540px){#alita-community-actions{bottom:10px;gap:5px;max-width:calc(100% - 12px)}.alita-social-mini{gap:2px;padding:4px}.alita-social-mini a{width:27px;height:27px}.alita-social-mini svg{width:14px;height:14px}.alita-wa-join{gap:6px;padding:8px 9px;font-size:10px}.alita-wa-join .wa-icon{width:22px;height:22px;flex-basis:22px}}
-    @media(max-width:370px){.alita-social-mini{gap:1px;padding:3px}.alita-social-mini a{width:24px;height:24px}.alita-wa-join{font-size:9px;padding:7px 8px}}
-  `;
-  document.head.appendChild(style);
+
+  if (!document.getElementById("alita-social-mini-styles")) {
+    const style=document.createElement("style");style.id="alita-social-mini-styles";
+    style.textContent=`
+      #alita-community-actions{position:fixed;z-index:10000;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:calc(100% - 20px)}
+      .alita-social-mini{display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e8e8e8;border-radius:999px;background:#fff;box-shadow:0 8px 28px #0002}
+      .alita-social-mini a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3f3f3;color:#222;text-decoration:none}
+      .alita-social-mini a:hover{background:#f2bd25;transform:translateY(-2px)}
+      .alita-social-mini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .alita-wa-join{display:flex;align-items:center;gap:10px;padding:11px 16px;border:2px solid #f2bd25;border-radius:999px;background:#c51f32;color:#fff!important;box-shadow:0 8px 28px #0003;font:800 13px/1.2 Arial,sans-serif;text-decoration:none!important;text-align:center;white-space:nowrap}
+      .alita-wa-join:hover{background:#a91728}.alita-wa-join .wa-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#168b49;font-size:17px;flex:0 0 26px}
+      body{padding-bottom:82px}
+      @media(max-width:540px){#alita-community-actions{bottom:10px;gap:5px;max-width:calc(100% - 12px)}.alita-social-mini{gap:2px;padding:4px}.alita-social-mini a{width:27px;height:27px}.alita-social-mini svg{width:14px;height:14px}.alita-wa-join{gap:6px;padding:8px 9px;font-size:10px}.alita-wa-join .wa-icon{width:22px;height:22px;flex-basis:22px}}
+      @media(max-width:370px){.alita-social-mini{gap:1px;padding:3px}.alita-social-mini a{width:24px;height:24px}.alita-wa-join{font-size:9px;padding:7px 8px}}
+    `;
+    document.head.appendChild(style);
+  }
 })();
