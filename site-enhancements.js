@@ -160,6 +160,39 @@
   paragraphs[4].insertAdjacentElement("afterend", wrap);
 })();
 
+// NG Adverts 300x600 Large Skyscraper — desktop article-side placement, loaded only after Marketing consent.
+(() => {
+  if (document.getElementById("adm-container-13335")) return;
+  const articleBody = document.querySelector("main .body");
+  if (!articleBody) return;
+  const paragraphs = articleBody.querySelectorAll("p");
+  if (paragraphs.length < 3) return;
+
+  const wrap = document.createElement("aside");
+  wrap.className = "alita-ngadverts-skyscraper-wrap";
+  wrap.setAttribute("aria-label", "Advertisement");
+  wrap.style.cssText = "float:right;clear:right;width:300px;max-width:100%;min-height:600px;margin:8px 0 24px 28px;padding:10px 0;overflow:hidden;text-align:center;";
+  const label = document.createElement("p");
+  label.textContent = "Advertisement";
+  label.style.cssText = "margin:0 0 8px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+  const container = document.createElement("div");
+  container.id = "adm-container-13335";
+  container.style.cssText = "width:300px;max-width:100%;min-height:600px;margin:0 auto;";
+  const loader = document.createElement("script");
+  loader.type = "text/plain";
+  loader.async = true;
+  loader.setAttribute("data-cfasync", "false");
+  loader.dataset.consentCategory = "marketing";
+  loader.dataset.ngadverts = "true";
+  loader.dataset.src = "https://app.ngadverts.com/display/items.php?13335&7361&300&600&4&0&10";
+  wrap.append(label, container, loader);
+  paragraphs[1].insertAdjacentElement("afterend", wrap);
+
+  const responsive = document.createElement("style");
+  responsive.textContent = "@media(max-width:1100px){.alita-ngadverts-skyscraper-wrap{float:none!important;clear:both!important;margin:24px auto!important;}}";
+  document.head.appendChild(responsive);
+})();
+
 // Place one native In-feed unit after the third story in the homepage's first story column.
   const feed = document.querySelector("main .news-layout #columnOne, main .news-layout .story-list");
   const stories = feed ? feed.querySelectorAll(":scope > .story") : [];
