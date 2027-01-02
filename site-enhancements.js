@@ -432,7 +432,7 @@ if ("serviceWorker" in navigator) {
     .alita-social-mini{display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e8e8e8;border-radius:999px;background:#fff;box-shadow:0 8px 28px #0002}
     .alita-social-mini a{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f3f3f3;color:#222;text-decoration:none}
     .alita-social-mini a:hover{background:#f2bd25;transform:translateY(-2px)}
-    .alita-social-mini svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .alita-social-mini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .alita-wa-join{display:flex;align-items:center;gap:10px;padding:11px 16px;border:2px solid #f2bd25;border-radius:999px;background:#c51f32;color:#fff!important;box-shadow:0 8px 28px #0003;font:800 13px/1.2 Arial,sans-serif;text-decoration:none!important;text-align:center;white-space:nowrap}
     .alita-wa-join:hover{background:#a91728}.alita-wa-join .wa-icon{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#168b49;font-size:17px;flex:0 0 26px}
     body{padding-bottom:82px}
