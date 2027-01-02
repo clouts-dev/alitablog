@@ -247,4 +247,10 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url><loc>https://alitablog.name.ng/entertainment-news/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alitablog.name.ng/latest/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alitablog.name.ng/viral-news/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alitablog.name.ng/tag/celebrities/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alitablog.name.ng/news/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://alitablog.name.ng/tag/nigeria/</loc><lastmod>2027-01-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 </urlset>
