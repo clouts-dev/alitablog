@@ -1,3 +1,25 @@
+// Google Reader Revenue Manager (AlitaBlog open-access product).
+// This shared file is loaded from the <head> on the site's HTML pages.
+(() => {
+  if (window.__ALITABLOG_RRM_INITIALIZED__) return;
+  window.__ALITABLOG_RRM_INITIALIZED__ = true;
+
+  (self.SWG_BASIC = self.SWG_BASIC || []).push(basicSubscriptions => {
+    basicSubscriptions.init({
+      type: "NewsArticle",
+      isPartOfType: ["Product"],
+      isPartOfProductId: "CAowiqnPDA:openaccess",
+      clientOptions: { theme: "light", lang: "en-GB" },
+    });
+  });
+
+  const swgScript = document.createElement("script");
+  swgScript.async = true;
+  swgScript.type = "application/javascript";
+  swgScript.src = "https://news.google.com/swg/js/v1/swg-basic.js";
+  document.head.appendChild(swgScript);
+})();
+
 // Google AdSense Auto ads — load only after the visitor allows marketing technologies.
 (() => {
   if (document.querySelector('script[data-alita-adsense="true"]')) return;
