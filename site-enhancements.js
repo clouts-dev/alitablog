@@ -232,6 +232,47 @@
   document.head.appendChild(responsive);
 })();
 
+// NG Adverts 728x90 Leaderboard — desktop/tablet placement, loaded after Marketing consent.
+(() => {
+  if (document.getElementById("adm-container-13337")) return;
+  const articleBody = document.querySelector("main .body");
+  const homepage = document.querySelector("main .news-layout");
+  if (!articleBody && !homepage) return;
+
+  const wrap = document.createElement("div");
+  wrap.className = "alita-ngadverts-leaderboard-wrap";
+  wrap.setAttribute("aria-label", "Advertisement");
+  wrap.style.cssText = "width:100%;max-width:728px;min-height:90px;margin:24px auto;padding:8px 0;overflow:hidden;text-align:center;";
+  const label = document.createElement("p");
+  label.textContent = "Advertisement";
+  label.style.cssText = "margin:0 0 7px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+  const container = document.createElement("div");
+  container.id = "adm-container-13337";
+  container.style.cssText = "width:728px;max-width:100%;min-height:90px;margin:0 auto;";
+  const loader = document.createElement("script");
+  loader.type = "text/plain";
+  loader.async = true;
+  loader.setAttribute("data-cfasync", "false");
+  loader.dataset.consentCategory = "marketing";
+  loader.dataset.ngadverts = "true";
+  loader.dataset.src = "https://app.ngadverts.com/display/items.php?13337&7361&728&90&4&0&1";
+  wrap.append(label, container, loader);
+
+  if (articleBody) {
+    const headline = articleBody.querySelector("h1");
+    if (headline) headline.insertAdjacentElement("afterend", wrap);
+    else articleBody.insertAdjacentElement("afterbegin", wrap);
+  } else {
+    const storyColumns = homepage.querySelector("#columnOne, #columnTwo");
+    if (storyColumns) storyColumns.insertAdjacentElement("beforebegin", wrap);
+    else homepage.insertAdjacentElement("beforebegin", wrap);
+  }
+
+  const responsive = document.createElement("style");
+  responsive.textContent = "@media(max-width:767px){.alita-ngadverts-leaderboard-wrap{display:none!important}}";
+  document.head.appendChild(responsive);
+})();
+
 // Place one native In-feed unit after the third story in the homepage's first story column.
   const feed = document.querySelector("main .news-layout #columnOne, main .news-layout .story-list");
   const stories = feed ? feed.querySelectorAll(":scope > .story") : [];
