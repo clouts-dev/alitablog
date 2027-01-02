@@ -123,12 +123,41 @@
   const loader = document.createElement("script");
   loader.type = "text/plain";
   loader.async = true;
+  loader.setAttribute("data-cfasync", "false");
   loader.dataset.consentCategory = "marketing";
   loader.dataset.ngadverts = "true";
   loader.dataset.src = "https://app.ngadverts.com/display/items.php?13333&7361&300&250&4&0&5";
   wrap.append(label, container, loader);
   if (stories.length >= 2) stories[1].insertAdjacentElement("afterend", wrap);
   else rightColumn.appendChild(wrap);
+})();
+
+// NG Adverts 336x280 Large Rectangle — article body, loaded only after Marketing consent.
+(() => {
+  if (document.getElementById("adm-container-13334")) return;
+  const articleBody = document.querySelector("main .body");
+  if (!articleBody) return;
+  const paragraphs = articleBody.querySelectorAll("p");
+  if (paragraphs.length < 5) return;
+
+  const wrap = document.createElement("div");
+  wrap.className = "alita-ngadverts-large-wrap";
+  wrap.style.cssText = "width:100%;max-width:336px;min-height:280px;margin:30px auto;padding:10px 0;overflow:hidden;text-align:center;";
+  const label = document.createElement("p");
+  label.textContent = "Advertisement";
+  label.style.cssText = "margin:0 0 8px;color:#888;font:10px/1.4 Arial,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:.08em;";
+  const container = document.createElement("div");
+  container.id = "adm-container-13334";
+  container.style.cssText = "width:100%;max-width:336px;min-height:280px;margin:0 auto;";
+  const loader = document.createElement("script");
+  loader.type = "text/plain";
+  loader.async = true;
+  loader.setAttribute("data-cfasync", "false");
+  loader.dataset.consentCategory = "marketing";
+  loader.dataset.ngadverts = "true";
+  loader.dataset.src = "https://app.ngadverts.com/display/items.php?13334&7361&336&280&4&0&18";
+  wrap.append(label, container, loader);
+  paragraphs[4].insertAdjacentElement("afterend", wrap);
 })();
 
 // Place one native In-feed unit after the third story in the homepage's first story column.
@@ -165,7 +194,7 @@
   const loadPermittedScripts = (choice) => {
     document.querySelectorAll('script[type="text/plain"][data-consent-category][data-src]').forEach((old) => {
       if (choice[old.dataset.consentCategory] !== true || old.dataset.loaded === "true") return;
-      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); s.onload = () => { if (old.dataset.alitaAdsense !== "true") return; document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true], ins.adsbygoogle[data-alita-multiplex=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
+      const s = document.createElement("script"); s.src = old.dataset.src; s.async = old.hasAttribute("async"); s.defer = old.hasAttribute("defer"); if (old.hasAttribute("crossorigin")) s.setAttribute("crossorigin", old.getAttribute("crossorigin")); if (old.hasAttribute("data-cfasync")) s.setAttribute("data-cfasync", old.getAttribute("data-cfasync")); s.onload = () => { if (old.dataset.alitaAdsense !== "true") return; document.querySelectorAll("ins.adsbygoogle[data-alita-display=true], ins.adsbygoogle[data-alita-infeed=true], ins.adsbygoogle[data-alita-inarticle=true], ins.adsbygoogle[data-alita-multiplex=true]").forEach((ad) => { if (ad.dataset.alitaRequested === "true") return; try { (window.adsbygoogle = window.adsbygoogle || []).push({}); ad.dataset.alitaRequested = "true"; } catch (error) { console.warn("AlitaBlog ad could not be initialized:", error); } }); };
       old.dataset.loaded = "true"; old.replaceWith(s);
     });
   };
